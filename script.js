@@ -2,6 +2,13 @@ const input = document.querySelector("#input");
 const add = document.querySelector("#addBtn");
 const taskList = document.querySelector("#taskList");
 
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+console.log(tasks);
+
+function saveTask(){
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+}
+
 add.addEventListener("click", addTask);
 input.addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
@@ -9,22 +16,19 @@ input.addEventListener("keydown", (event) => {
     }
 });
 
-function addTask() {
+function renderTask(){
 
-    let inputText = input.value.trim();
-
-    if (inputText === "") {
-        alert("Please enter a task!");
-        return;
-    }
+    taskList.innerHTML = "";
+    
+    tasks.forEach((task) => {
 
     const li = document.createElement("li");
     const span = document.createElement("span");
-    span.textContent = inputText;
+    span.textContent = task.text;
 
-    input.value = "";
+    
+    li.classList.toggle("completed" , task.completed);
 
-    console.log("task added");
 
     const btnDiv = document.createElement("div");
     const DoneBtn = document.createElement('button');
@@ -37,10 +41,19 @@ function addTask() {
     deleteBtn.addEventListener('click',deleteTask);
 
     function doneTask(){
-        li.classList.toggle("completed");
+        task.completed = !task.completed;
+
+        renderTask();
+        saveTask();
     }
     function deleteTask(){
-        li.remove();
+
+        tasks = tasks.filter((t) =>{
+            return(t.id !== task.id);
+        });
+
+        renderTask();
+        saveTask();
     }
 
 
@@ -50,6 +63,33 @@ function addTask() {
     btnDiv.append(DoneBtn);
     btnDiv.append(deleteBtn);
     li.append(btnDiv);
+
+    });
+
+
     
-     
 }
+
+function addTask() {
+
+    let inputText = input.value.trim();
+
+    if (inputText === "") {
+        alert("Please enter a task!");
+        return;
+    }
+    const newTask = {
+        id:Date.now(),
+        text: inputText,
+        completed: false
+    };
+
+    tasks.push(newTask);
+
+    renderTask();
+    saveTask();
+    
+    input.value = "";
+}
+
+renderTask();
