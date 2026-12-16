@@ -16,6 +16,8 @@ input.addEventListener("keydown", (event) => {
     }
 });
 
+let isEditting = false;
+
 function renderTask(){
 
     taskList.innerHTML = "";
@@ -24,45 +26,107 @@ function renderTask(){
 
     const li = document.createElement("li");
     const span = document.createElement("span");
-    span.textContent = task.text;
+    const btnDiv = document.createElement("div");
+    const icon = document.createElement("i")
+    const DoneBtn = document.createElement('button');
+    const deleteBtn = document.createElement("button");
+    const editDiv = document.createElement("div");
+    const editInput = document.createElement("input");
+    const saveBtn = document.createElement("button");
+    const cancelBtn = document.createElement("button");
 
+
+    span.textContent = task.text;
     
     li.classList.toggle("completed" , task.completed);
 
-
-    const btnDiv = document.createElement("div");
-    const DoneBtn = document.createElement('button');
-    const deleteBtn = document.createElement("button");
-
+    icon.setAttribute("class","fa-regular fa-pen-to-square")
     DoneBtn.textContent = "Done";
     deleteBtn.textContent = "Delete";
 
     DoneBtn.addEventListener("click",doneTask);
     deleteBtn.addEventListener('click',deleteTask);
+    icon.addEventListener('click', editTask);
 
     function doneTask(){
         task.completed = !task.completed;
 
-        renderTask();
         saveTask();
+        renderTask();
     }
+
     function deleteTask(){
 
         tasks = tasks.filter((t) =>{
             return(t.id !== task.id);
         });
 
-        renderTask();
         saveTask();
+        renderTask();
+
+    }
+
+    function editTask(){
+
+        if (isEditting){
+            return;
+        }
+
+        isEditting = true;
+
+        editInput.value = task.text;
+        span.replaceWith(editInput);
+        editInput.focus();
+
+        saveBtn.textContent = "Save";
+        cancelBtn.textContent = "Cancel";
+        editDiv.append(saveBtn, cancelBtn);
+
+        btnDiv.replaceWith(editDiv);
+
+        saveBtn.addEventListener('click', saveEdit);
+        editInput.addEventListener('keydown',(event) =>{
+            if (event.key === "Enter"){
+                saveEdit();
+            }
+            if (event.key === "Escape"){
+                cancelEdit();
+            }
+        });
+        cancelBtn.addEventListener('click', cancelEdit);
+
+
+        function saveEdit(){
+
+         let newText = editInput.value.trim();
+
+         if (newText === ""){
+             alert("Please enter a task!");
+             editInput.focus();
+             return;
+         }
+
+         task.text = newText;
+     
+         isEditting = false;
+     
+         saveTask();
+         renderTask();
+        }
+
+        function cancelEdit(){
+            isEditting = false;
+
+            renderTask();
+        }
+
     }
 
 
 
     taskList.append(li);
-    li.append(span);
-    btnDiv.append(DoneBtn);
-    btnDiv.append(deleteBtn);
-    li.append(btnDiv);
+    li.append(span,btnDiv);
+    btnDiv.append(icon, DoneBtn, deleteBtn);
 
     });
 
@@ -86,8 +150,9 @@ function addTask() {
 
     tasks.push(newTask);
 
-    renderTask();
+    
     saveTask();
+    renderTask();
     
     input.value = "";
 }
